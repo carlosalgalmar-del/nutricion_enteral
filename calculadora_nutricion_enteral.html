@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Soporte Nutricional Enteral · LN. Carlos A. Galindo Martín</title>
+<style>
+  :root{
+    --bg:#F4F7F8;
+    --panel:#FFFFFF;
+    --ink:#1C2B33;
+    --ink-soft:#5A6B72;
+    --blue:#1B4965;
+    --blue-pale:#E6EEF1;
+    --sage:#5FA8A0;
+    --sage-pale:#E6F2EF;
+    --amber:#C97B2C;
+    --amber-pale:#FBEEE0;
+    --line:#D8E1E3;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:0 0 60px 0;
+  }
+  header{
+    background:var(--blue);
+    color:#fff;
+    padding:22px 20px 26px 20px;
+    border-radius:0 0 22px 22px;
+    box-shadow:0 4px 14px rgba(27,73,101,0.25);
+  }
+  header h1{
+    margin:0;
+    font-size:1.28rem;
+    font-weight:800;
+    letter-spacing:-0.01em;
+    line-height:1.25;
+  }
+  header p{
+    margin:6px 0 0 0;
+    font-size:0.85rem;
+    color:#CFE0E8;
+  }
+  header p.autor{
+    margin-top:10px;
+    font-size:0.76rem;
+    font-weight:700;
+    color:#fff;
+    letter-spacing:0.01em;
+    border-top:1px solid rgba(255,255,255,0.25);
+    padding-top:8px;
+  }
+  main{
+    max-width:560px;
+    margin:0 auto;
+    padding:18px 16px 0 16px;
+  }
+  .step{
+    background:var(--panel);
+    border-radius:var(--radius);
+    padding:18px 18px 20px 18px;
+    margin-bottom:16px;
+    border:1px solid var(--line);
+  }
+  .step-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .step-num{
+    flex:none;
+    width:30px;height:30px;
+    border-radius:50%;
+    background:var(--blue);
+    color:#fff;
+    font-weight:800;
+    font-size:0.95rem;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .step-title{
+    font-weight:700;
+    font-size:1.02rem;
+    color:var(--blue);
+    letter-spacing:-0.01em;
+  }
+  .step-sub{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    margin:-8px 0 14px 40px;
+  }
+  label{
+    display:block;
+    font-size:0.82rem;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+  }
+  .field{ margin-bottom:14px; }
+  input[type="number"]{
+    width:100%;
+    padding:11px 12px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    font-size:1.05rem;
+    font-variant-numeric: tabular-nums;
+    color:var(--ink);
+    background:#FDFEFE;
+  }
+  input[type="number"]:focus{
+    outline:none;
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px var(--blue-pale);
+  }
+  .seg{
+    display:flex;
+    gap:8px;
+  }
+  .seg button{
+    flex:1;
+    padding:10px 8px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    background:#FDFEFE;
+    color:var(--ink-soft);
+    font-weight:700;
+    font-size:0.92rem;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .seg button.active{
+    background:var(--blue);
+    border-color:var(--blue);
+    color:#fff;
+  }
+  .seg button:focus-visible{
+    outline:3px solid var(--sage);
+    outline-offset:1px;
+  }
+  .row2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+  .note{
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    margin-top:-8px;
+    margin-bottom:14px;
+  }
+  .error-msg{
+    font-size:0.78rem;
+    color:var(--amber);
+    font-weight:600;
+    margin-top:-10px;
+    margin-bottom:12px;
+    display:none;
+  }
+  .error-msg.show{ display:block; }
+  input.invalid{
+    border-color:var(--amber);
+    background:var(--amber-pale);
+  }
+  .result-inline{
+    background:var(--sage-pale);
+    border:1px solid var(--sage);
+    border-radius:10px;
+    padding:10px 14px;
+    margin-top:4px;
+    font-size:0.92rem;
+    color:var(--blue);
+    font-weight:700;
+  }
+  .result-inline span.val{
+    font-size:1.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .intermitente-tomas{
+    display:none;
+    margin-top:12px;
+  }
+  .intermitente-tomas.show{ display:block; }
+
+  /* Tarjeta de prescripción */
+  #prescripcion{
+    display:none;
+  }
+  #prescripcion.show{
+    display:block;
+  }
+  .rx-card{
+    background:var(--blue);
+    color:#fff;
+    border-radius:var(--radius);
+    padding:20px 20px 18px 20px;
+    box-shadow:0 8px 22px rgba(27,73,101,0.3);
+  }
+  .rx-card h2{
+    margin:0 0 2px 0;
+    font-size:1.05rem;
+    font-weight:800;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+  }
+  .rx-card .rx-sub{
+    font-size:0.76rem;
+    color:#CFE0E8;
+    margin-bottom:14px;
+    border-bottom:1px solid rgba(255,255,255,0.25);
+    padding-bottom:10px;
+  }
+  .rx-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px 14px;
+    margin-bottom:6px;
+  }
+  .rx-item{
+    background:rgba(255,255,255,0.08);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .rx-item .lab{
+    font-size:0.7rem;
+    color:#CFE0E8;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    margin-bottom:3px;
+  }
+  .rx-item .num{
+    font-size:1.18rem;
+    font-weight:800;
+    font-variant-numeric: tabular-nums;
+  }
+  .rx-item .unit{
+    font-size:0.72rem;
+    font-weight:500;
+    color:#CFE0E8;
+  }
+  .rx-item.full{
+    grid-column:1 / -1;
+  }
+  .rx-item.highlight{
+    background:var(--sage);
+  }
+  .rx-item.highlight .lab{ color:#0E2E2A; }
+  .rx-item.highlight .num{ color:#fff; }
+  .rx-item.highlight .unit{ color:#0E2E2A; }
+
+  button.primary{
+    width:100%;
+    padding:14px;
+    border-radius:12px;
+    border:none;
+    background:var(--blue);
+    color:#fff;
+    font-weight:800;
+    font-size:1rem;
+    cursor:pointer;
+    margin-top:6px;
+  }
+  button.primary:active{ transform:scale(0.99); }
+  button.ghost{
+    width:100%;
+    padding:12px;
+    border-radius:12px;
+    border:1.5px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    font-weight:700;
+    font-size:0.9rem;
+    cursor:pointer;
+    margin-top:10px;
+  }
+  .global-error{
+    background:var(--amber-pale);
+    border:1px solid var(--amber);
+    color:#8A5418;
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:0.85rem;
+    font-weight:600;
+    margin-bottom:14px;
+    display:none;
+  }
+  .global-error.show{ display:block; }
+  footer{
+    text-align:center;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    margin-top:24px;
+    padding:0 30px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Calculadora de Soporte<br>Nutricional Enteral</h1>
+  <p>Herramienta docente · Medicina Interna y Crítica</p>
+  <p class="autor">Elaborado por LN. Carlos Alfredo Galindo Martín</p>
+</header>
+
+<main>
+
+  <!-- PASO 1: Peso ideal -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-title">Datos del paciente y peso ideal</div>
+    </div>
+    <div class="step-sub">Fórmula ARDSnet</div>
+
+    <div class="field">
+      <label for="talla">Talla (cm)</label>
+      <input type="number" id="talla" inputmode="decimal" placeholder="Ej. 165" min="0">
+    </div>
+    <div class="error-msg" id="err-talla">Ingresa una talla válida en centímetros (mayor a 0).</div>
+
+    <div class="field">
+      <label>Sexo</label>
+      <div class="seg" id="seg-sexo">
+        <button type="button" data-val="hombre" class="active">Hombre</button>
+        <button type="button" data-val="mujer">Mujer</button>
+      </div>
+    </div>
+
+    <div class="result-inline" id="res-peso" style="display:none;">
+      Peso ideal: <span class="val" id="val-peso">--</span> kg
+    </div>
+  </div>
+
+  <!-- PASO 2: Fórmula -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div class="step-title">Fórmula enteral</div>
+    </div>
+    <div class="step-sub">Datos por envase / presentación</div>
+
+    <div class="field">
+      <label for="ml-envase">Mililitros por envase (mL)</label>
+      <input type="number" id="ml-envase" inputmode="decimal" placeholder="Ej. 237" min="0">
+    </div>
+    <div class="error-msg" id="err-ml">Ingresa un volumen por envase válido (mayor a 0).</div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="kcal-envase">Kcal por envase</label>
+        <input type="number" id="kcal-envase" inputmode="decimal" placeholder="Ej. 250" min="0">
+      </div>
+      <div class="field">
+        <label for="g-envase">Proteína por envase (g)</label>
+        <input type="number" id="g-envase" inputmode="decimal" placeholder="Ej. 12" min="0">
+      </div>
+    </div>
+    <div class="error-msg" id="err-formula">Verifica los valores de kcal y proteína por envase (deben ser mayores a 0).</div>
+
+    <div class="result-inline" id="res-densidades" style="display:none;">
+      Densidad calórica: <span class="val" id="val-dcal">--</span> Kcal/mL&nbsp;&nbsp;|&nbsp;&nbsp;
+      Densidad proteica: <span class="val" id="val-dprot">--</span> g/mL
+    </div>
+  </div>
+
+  <!-- PASO 3: Meta calórica -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div class="step-title">Meta calórica</div>
+    </div>
+    <div class="step-sub">Aporte calórico deseado por kilo de peso ideal</div>
+
+    <div class="field">
+      <label for="kcal-kg">Meta calórica (Kcal/kg/día)</label>
+      <input type="number" id="kcal-kg" inputmode="decimal" placeholder="Ej. 25" min="0">
+    </div>
+    <div class="error-msg" id="err-kcalkg">Ingresa una meta calórica válida (mayor a 0).</div>
+
+    <div class="result-inline" id="res-meta" style="display:none;">
+      Volumen total: <span class="val" id="val-volumen">--</span> mL/día<br>
+      Proteína total: <span class="val" id="val-protg">--</span> g/día &nbsp;(<span id="val-protkg">--</span> g/kg/día)
+    </div>
+  </div>
+
+  <!-- PASO 4: Vía de infusión -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div class="step-title">Vía de infusión</div>
+    </div>
+    <div class="step-sub">Continua, cíclica o intermitente</div>
+
+    <div class="field">
+      <div class="seg" id="seg-via">
+        <button type="button" data-val="continua" class="active">Continua</button>
+        <button type="button" data-val="ciclica">Cíclica</button>
+        <button type="button" data-val="intermitente">Intermitente</button>
+      </div>
+    </div>
+
+    <div class="intermitente-tomas" id="bloque-ciclica">
+      <div class="field">
+        <label for="horas-ciclo">Horas a infundir</label>
+        <input type="number" id="horas-ciclo" inputmode="decimal" placeholder="Ej. 12" min="0" max="24" step="0.5">
+      </div>
+      <div class="error-msg" id="err-horas">Indica un número de horas válido (mayor a 0 y hasta 24).</div>
+    </div>
+
+    <div class="intermitente-tomas" id="bloque-tomas">
+      <div class="field">
+        <label for="num-tomas">Número de tomas (3 a 6)</label>
+        <input type="number" id="num-tomas" inputmode="numeric" placeholder="Ej. 5" min="3" max="6" step="1">
+      </div>
+      <div class="error-msg" id="err-tomas">El número de tomas debe estar entre 3 y 6.</div>
+    </div>
+  </div>
+
+  <div class="global-error" id="global-error"></div>
+
+  <button class="primary" id="btn-calcular">Calcular prescripción</button>
+
+  <!-- TARJETA DE PRESCRIPCIÓN -->
+  <div id="prescripcion">
+    <div class="rx-card">
+      <h2>Indicación de soporte enteral</h2>
+      <div class="rx-sub" id="rx-sexo-talla">--</div>
+
+      <div class="rx-grid">
+        <div class="rx-item">
+          <div class="lab">Peso ideal</div>
+          <div class="num" id="rx-peso">--</div>
+          <div class="unit">kg</div>
+        </div>
+        <div class="rx-item">
+          <div class="lab">Meta calórica</div>
+          <div class="num" id="rx-metakcal">--</div>
+          <div class="unit">Kcal/kg/día</div>
+        </div>
+
+        <div class="rx-item full highlight">
+          <div class="lab">Volumen total de fórmula</div>
+          <div class="num" id="rx-volumen">--</div>
+          <div class="unit">mL/día</div>
+        </div>
+
+        <div class="rx-item">
+          <div class="lab">Proteína total</div>
+          <div class="num" id="rx-protg">--</div>
+          <div class="unit">g/día</div>
+        </div>
+        <div class="rx-item">
+          <div class="lab">Proteína por kg</div>
+          <div class="num" id="rx-protkg">--</div>
+          <div class="unit">g/kg/día</div>
+        </div>
+
+        <div class="rx-item full highlight" id="rx-infusion-card">
+          <div class="lab" id="rx-infusion-lab">Velocidad de infusión</div>
+          <div class="num" id="rx-infusion-val">--</div>
+          <div class="unit" id="rx-infusion-unit">mL/h</div>
+        </div>
+      </div>
+    </div>
+    <button class="ghost" id="btn-nuevo">Nueva prescripción</button>
+  </div>
+
+  <footer>
+    Herramienta de apoyo docente. No sustituye el juicio clínico ni los protocolos institucionales. Verificar siempre los datos antes de prescribir.<br><br>
+    © Calculadora elaborada por <strong>LN. Carlos Alfredo Galindo Martín</strong>
+  </footer>
+
+</main>
+
+<script>
+  // ---------- Estado de selectores tipo botón ----------
+  let sexo = 'hombre';
+  let via = 'continua';
+
+  document.querySelectorAll('#seg-sexo button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-sexo button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      sexo = btn.dataset.val;
+    });
+  });
+
+  document.querySelectorAll('#seg-via button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#seg-via button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      via = btn.dataset.val;
+      document.getElementById('bloque-tomas').classList.toggle('show', via==='intermitente');
+      document.getElementById('bloque-ciclica').classList.toggle('show', via==='ciclica');
+    });
+  });
+
+  // ---------- Utilidades ----------
+  function num(id){
+    const v = parseFloat(document.getElementById(id).value);
+    return isNaN(v) ? null : v;
+  }
+  function marcarError(inputId, errId, condicionInvalida){
+    const input = document.getElementById(inputId);
+    const err = document.getElementById(errId);
+    input.classList.toggle('invalid', condicionInvalida);
+    err.classList.toggle('show', condicionInvalida);
+  }
+  function fmt(n, dec){
+    return n.toLocaleString('es-MX', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+  }
+  function setGlobalError(msg){
+    const ge = document.getElementById('global-error');
+    if(msg){
+      ge.textContent = msg;
+      ge.classList.add('show');
+    } else {
+      ge.classList.remove('show');
+    }
+  }
+
+  // ---------- Cálculo en vivo: peso ideal ----------
+  function calcularPesoIdeal(){
+    const talla = num('talla');
+    const invalida = talla === null || talla <= 0;
+    marcarError('talla','err-talla', document.getElementById('talla').value !== '' && invalida);
+
+    if(talla === null || invalida){
+      document.getElementById('res-peso').style.display='none';
+      return null;
+    }
+    const base = sexo === 'hombre' ? 50 : 45.5;
+    const peso = talla < 152.4 ? base : ((talla - 152.4)*0.91) + base;
+    document.getElementById('val-peso').textContent = fmt(peso,1);
+    document.getElementById('res-peso').style.display='block';
+    return peso;
+  }
+  document.getElementById('talla').addEventListener('input', calcularPesoIdeal);
+  document.querySelectorAll('#seg-sexo button').forEach(b=> b.addEventListener('click', calcularPesoIdeal));
+
+  // ---------- Cálculo en vivo: densidades ----------
+  function calcularDensidades(){
+    const ml = num('ml-envase');
+    const kcal = num('kcal-envase');
+    const g = num('g-envase');
+
+    const mlInvalido = ml === null || ml <= 0;
+    marcarError('ml-envase','err-ml', document.getElementById('ml-envase').value !== '' && mlInvalido);
+
+    const formulaInvalida = (kcal !== null && kcal <= 0) || (g !== null && g <= 0);
+    const algunoFormulaLleno = document.getElementById('kcal-envase').value !== '' || document.getElementById('g-envase').value !== '';
+    marcarError('kcal-envase','err-formula', algunoFormulaLleno && formulaInvalida);
+    document.getElementById('g-envase').classList.toggle('invalid', algunoFormulaLleno && formulaInvalida);
+
+    if(mlInvalido || kcal===null || g===null || kcal<=0 || g<=0){
+      document.getElementById('res-densidades').style.display='none';
+      return null;
+    }
+    const dCal = kcal/ml;
+    const dProt = g/ml;
+    document.getElementById('val-dcal').textContent = fmt(dCal,2);
+    document.getElementById('val-dprot').textContent = fmt(dProt,3);
+    document.getElementById('res-densidades').style.display='block';
+    return {dCal, dProt};
+  }
+  ['ml-envase','kcal-envase','g-envase'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', calcularDensidades);
+  });
+
+  // ---------- Cálculo en vivo: meta calórica ----------
+  function calcularMeta(){
+    const peso = calcularPesoIdeal();
+    const dens = calcularDensidades();
+    const kcalKg = num('kcal-kg');
+    const invalida = kcalKg === null || kcalKg <= 0;
+    marcarError('kcal-kg','err-kcalkg', document.getElementById('kcal-kg').value !== '' && invalida);
+
+    if(!peso || !dens || invalida){
+      document.getElementById('res-meta').style.display='none';
+      return null;
+    }
+    const metaTotal = kcalKg * peso;
+    const volumen = metaTotal / dens.dCal;
+    const protTotal = volumen * dens.dProt;
+    const protKg = protTotal / peso;
+
+    document.getElementById('val-volumen').textContent = fmt(volumen,0);
+    document.getElementById('val-protg').textContent = fmt(protTotal,1);
+    document.getElementById('val-protkg').textContent = fmt(protKg,2);
+    document.getElementById('res-meta').style.display='block';
+
+    return {peso, metaTotal, volumen, protTotal, protKg, kcalKg};
+  }
+  document.getElementById('kcal-kg').addEventListener('input', calcularMeta);
+
+  // ---------- Validación de tomas ----------
+  document.getElementById('num-tomas').addEventListener('input', function(){
+    const n = num('num-tomas');
+    const invalida = n === null || n < 3 || n > 6;
+    marcarError('num-tomas','err-tomas', this.value !== '' && invalida);
+  });
+
+  document.getElementById('horas-ciclo').addEventListener('input', function(){
+    const h = num('horas-ciclo');
+    const invalida = h === null || h <= 0 || h > 24;
+    marcarError('horas-ciclo','err-horas', this.value !== '' && invalida);
+  });
+
+  // ---------- Cálculo final / prescripción ----------
+  document.getElementById('btn-calcular').addEventListener('click', ()=>{
+    setGlobalError(null);
+    const datos = calcularMeta();
+
+    if(!datos){
+      setGlobalError('Revisa los campos marcados: faltan datos o hay valores fuera de rango antes de calcular la prescripción.');
+      return;
+    }
+
+    let tomas = null;
+    if(via === 'intermitente'){
+      tomas = num('num-tomas');
+      if(tomas === null || tomas < 3 || tomas > 6){
+        marcarError('num-tomas','err-tomas', true);
+        setGlobalError('Indica un número de tomas válido (entre 3 y 6) para la vía intermitente.');
+        return;
+      }
+    }
+
+    let horasCiclo = null;
+    if(via === 'ciclica'){
+      horasCiclo = num('horas-ciclo');
+      if(horasCiclo === null || horasCiclo <= 0 || horasCiclo > 24){
+        marcarError('horas-ciclo','err-horas', true);
+        setGlobalError('Indica un número de horas válido (mayor a 0 y hasta 24) para la vía cíclica.');
+        return;
+      }
+    }
+
+    // Rellenar tarjeta
+    document.getElementById('rx-sexo-talla').textContent =
+      (sexo === 'hombre' ? 'Paciente masculino' : 'Paciente femenino') +
+      ' · Talla ' + fmt(num('talla'),0) + ' cm';
+
+    document.getElementById('rx-peso').textContent = fmt(datos.peso,1);
+    document.getElementById('rx-metakcal').textContent = fmt(datos.kcalKg,1);
+    document.getElementById('rx-volumen').textContent = fmt(datos.volumen,0);
+    document.getElementById('rx-protg').textContent = fmt(datos.protTotal,1);
+    document.getElementById('rx-protkg').textContent = fmt(datos.protKg,2);
+
+    if(via === 'continua'){
+      const mlh = datos.volumen / 24;
+      document.getElementById('rx-infusion-lab').textContent = 'Infusión continua';
+      document.getElementById('rx-infusion-val').textContent = fmt(mlh,1);
+      document.getElementById('rx-infusion-unit').textContent = 'mL/h durante 24 h';
+    } else if(via === 'ciclica'){
+      const mlh = datos.volumen / horasCiclo;
+      document.getElementById('rx-infusion-lab').textContent = 'Infusión cíclica · ' + fmt(horasCiclo,1) + ' h';
+      document.getElementById('rx-infusion-val').textContent = fmt(mlh,1);
+      document.getElementById('rx-infusion-unit').textContent = 'mL/h durante ' + fmt(horasCiclo,1) + ' h';
+    } else {
+      const mlToma = datos.volumen / tomas;
+      document.getElementById('rx-infusion-lab').textContent = 'Infusión intermitente · ' + tomas + ' tomas/día';
+      document.getElementById('rx-infusion-val').textContent = fmt(mlToma,0);
+      document.getElementById('rx-infusion-unit').textContent = 'mL por toma, a pasar en 1 hora';
+    }
+
+    document.getElementById('prescripcion').classList.add('show');
+    document.getElementById('prescripcion').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+
+  // ---------- Reiniciar ----------
+  document.getElementById('btn-nuevo').addEventListener('click', ()=>{
+    document.querySelectorAll('input[type="number"]').forEach(i=>{ i.value=''; i.classList.remove('invalid'); });
+    document.querySelectorAll('.error-msg').forEach(e=> e.classList.remove('show'));
+    document.getElementById('res-peso').style.display='none';
+    document.getElementById('res-densidades').style.display='none';
+    document.getElementById('res-meta').style.display='none';
+    document.getElementById('prescripcion').classList.remove('show');
+    setGlobalError(null);
+
+    sexo='hombre'; via='continua';
+    document.querySelectorAll('#seg-sexo button').forEach(b=>b.classList.toggle('active', b.dataset.val==='hombre'));
+    document.querySelectorAll('#seg-via button').forEach(b=>b.classList.toggle('active', b.dataset.val==='continua'));
+    document.getElementById('bloque-tomas').classList.remove('show');
+    document.getElementById('bloque-ciclica').classList.remove('show');
+
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+</script>
+
+</body>
+</html>
